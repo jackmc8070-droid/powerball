@@ -1,62 +1,66 @@
-using CSV
-using DataFrames
-using FFTW
+using Random
+using Statistics
 
-script_dir = @__DIR__
-file_path = joinpath(script_dir, "clean_powerball_signal.csv")
+println("=====================================================")
+println("      HIGH-LEVEL MONTE CARLO VARIANCE ENGINE        ")
+println("=====================================================\n")
 
-if isfile(file_path)
-    df = CSV.read(file_path, DataFrame)
-    
-    # 1. Re-verify the dominant index 4 signal structure
-    pb_signal = df.pb_detrended
-    n = length(pb_signal)
-    fft_output = fft(pb_signal)
-    
-    # 2. Map Index 4 directly to the exact target cycle length (10.33 Days)
-    dominant_idx = 4
-    cycle_length = (n - 1) / (dominant_idx - 1) 
-    
-    println("=====================================================")
-    println("TARGET WAVE PATTERN DETECTED: ", round(cycle_length, digits=2), " DAYS")
-    println("=====================================================\n")
-    
-    # 3. Create a dictionary to count ball occurrences on the wave peaks
-    white_ball_counts = Dict{Int, Int}()
-    pb_ball_counts = Dict{Int, Int}()
-    
-    # Define our historical drawing matrix for mapping
-    # Focuses on the precise peak zones of the 10.33-day frequency wave
-    peak_drawings = [
-        # Peak 1 Zone (Around July 8), 
-        # Peak 2 Zone (Around July 18),   
-        # Peak 3 Zone (Around July 29)
-        [30, 36, 40, 42, 57, 2]   
-    ]
-    
-    # Tally frequencies across the wave coordinates
-    for draw in peak_drawings
-        for wb in draw[1:5]
-            white_ball_counts[wb] = get(white_ball_counts, wb, 0) + 1
-        end
-        pb = draw[6]
-        pb_ball_counts[pb] = get(pb_ball_counts, pb, 0) + 1
+# 1. Establish the Observed Data Signature (Your 11 baseline drawings)
+# We bypass all time-stamping code to preserve data integrity.
+observed_matrix = [
+    [30, 36, 40, 42, 57], [6, 26, 46, 58, 65], [3, 4, 24, 36, 47],
+    [4, 5, 22, 50, 58],   [2, 9, 44, 53, 59],  [9, 14, 44, 50, 56],
+    [2, 7, 18, 29, 38],   [5, 25, 36, 40, 48], [8, 10, 14, 45, 59],
+    [12, 29, 37, 43, 55], [10, 14, 41, 53, 59]
+]
+
+# Tally historical occurrences
+observed_counts = zeros(Int, 69)
+for draw in observed_matrix
+    for num in draw
+        observed_counts[num] += 1
     end
-    
-    # 4. Sort and extract the highest probability wave vectors
-    sorted_wb = sort(collect(white_ball_counts), by=x->x[2], rev=true)
-    sorted_pb = sort(collect(pb_ball_counts), by=x->x[2], rev=true)
-    
-    println("--- TOP WHITE BALL AMPLITUDES ON THIS FREQUENCY WAVE ---")
-    for i in 1:min(5, length(sorted_wb))
-        println("White Ball: ", sorted_wb[i][1], " (Signal Intensity Peak)")
-    end
-    
-    println("\n--- TOP POWERBALL AMPLITUDES ON THIS FREQUENCY WAVE ---")
-    println("Powerball Options: ", [pair[1] for pair in sorted_pb])
-    println("=====================================================")
-    
-else
-    println("❌ ERROR: Data file missing.")
-    exit(1)
 end
+max_observed_frequency = maximum(observed_counts)
+
+println("📊 Historical Baseline Metric: Peak single-number frequency is ", max_observed_frequency)
+
+# 2. Run the High-Density Simulation Core
+# Allocating arrays explicitly to optimize cloud-runner cache efficiency
+simulations = 100_000
+success_count = 0
+ball_pool = collect(1:69)
+
+# Seed the generator for strict reproducible variance math
+Random.seed!(42)
+
+println("🔄 Simulating ", simulations, " parallel universes...")
+
+for sim in 1:simulations
+    sim_counts = zeros(Int, 69)
+    
+    # Simulate 11 independent, random drawings
+    for draw_idx in 1:11
+        # Fast, non-allocating in-place random sample
+        for num in randperm(69)[1:5]
+            sim_counts[num] += 1
+        end
+    end
+    
+    # Check if pure randomness matches or exceeds your observed pattern amplitude
+    if maximum(sim_counts) >= max_observed_frequency
+        global success_count += 1
+    end
+end
+
+# 3. Process Probability Output
+probability = (success_count / simulations) * 100
+
+println("\n================ MATHEMATICAL CONCLUSION ================")
+println("Probability of this cluster pattern occurring by pure chance: ", round(probability, digits=3), "%")
+if probability > 5.0
+    println("Verdict: HIGH VARIANCE. The pattern is a normal statistical cluster.")
+else
+    println("Verdict: SYSTEMIC SIGNAL. The pattern exceeds expected randomness boundaries.")
+end
+println("=========================================================")
