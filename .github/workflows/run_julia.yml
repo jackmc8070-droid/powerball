@@ -1,0 +1,20 @@
+name: Execute Julia FFT Analysis
+on: [push, workflow_dispatch]
+
+jobs:
+  run-fft:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository code
+        uses: actions/checkout@v4
+
+      - name: Set up Julia environment
+        uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.10'
+
+      - name: Install required Julia packages
+        run: julia -e 'using Pkg; Pkg.add(["CSV", "DataFrames", "FFTW"])'
+
+      - name: Run FFT Analysis Script
+        run: julia fft_analysis.jl
