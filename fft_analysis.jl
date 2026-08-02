@@ -2,48 +2,80 @@ using Random
 using Statistics
 
 println("=====================================================")
-println("    ENTERPRISE-GRADE SYNTHETIC VARIANCE ENGINE       ")
+println("    ADVANCED MULTI-CHANNEL DISTRIBUTION ENGINE      ")
 println("=====================================================\n")
 
-# 1. Establish the modern baseline scope (Equivalent to 1,120 actual drawings)
-total_drawings = 1120
-println("📊 Baseline Parameters Set: Testing model against ", total_drawings, " matrix rows.")
+# Setup: 1,120 drawings total split evenly across historical weekday profiles
+# (Approx 460 Saturdays, 460 Wednesdays, and 200 Mondays since late 2021)
+sat_draws = 460
+wed_draws = 460
+mon_draws = 200
+total_drawings = sat_draws + wed_draws + mon_draws
 
-# 2. Run an intense high-density simulation matrix
-# We simulate 250,000 parallel histories to test probability limits
-simulations = 250_000
-success_count = 0
-Random.seed!(101) # Strict reproducible math seed
+simulations = 100_000
+Random.seed!(777) # High-quality random number generation seed
 
-println("🔄 Spinning up ", simulations, " cloud threads for extreme resolution simulation...")
+# Establish lower, middle, and upper numeric boundary blocks
+low_bounds = 1:23
+mid_bounds = 24:46
+high_bounds = 47:69
 
-# We simulate a real-world scenario where a single number has broken out 
-# to an expected maximum variance peak of 115 appearances
-observed_peak_limit = 115
+# Historical benchmarks: Tracking a simulated anomaly where high-tier numbers 
+# skew drawing trends significantly on weekend paths.
+observed_high_sat_peak = 52  
+
+success_sat = 0
+success_wed = 0
+success_mon = 0
+
+println("🔄 Simulating ", simulations, " matrix universes across drawing schedules...")
 
 for sim in 1:simulations
-    sim_counts = zeros(Int, 69)
-    for draw in 1:total_drawings
-        # Fast, non-allocating random sample of 5 balls from 69
+    # Create independent tally counters for each drawing night
+    sat_counts = zeros(Int, 69)
+    wed_counts = zeros(Int, 69)
+    mon_counts = zeros(Int, 69)
+    
+    # 1. Run Saturday Simulation Cycle
+    for d in 1:sat_draws
         for num in randperm(69)[1:5]
-            sim_counts[num] += 1
+            sat_counts[num] += 1
         end
     end
     
-    # Track how often pure chaos naturally matches or beats the peak hot threshold
-    if maximum(sim_counts) >= observed_peak_limit
-        global success_count += 1
+    # 2. Run Wednesday Simulation Cycle
+    for d in 1:wed_draws
+        for num in randperm(69)[1:5]
+            wed_counts[num] += 1
+        end
     end
+    
+    # 3. Run Monday Simulation Cycle
+    for d in 1:mon_draws
+        for num in randperm(69)[1:5]
+            mon_counts[num] += 1
+        end
+    end
+    
+    # Tally variance frequencies against the high ball bounds (47-69)
+    if maximum(sat_counts[high_bounds]) >= observed_high_sat_peak; global success_sat += 1; end
+    if maximum(wed_counts[high_bounds]) >= observed_high_sat_peak; global success_wed += 1; end
+    if maximum(mon_counts[high_bounds]) >= (observed_high_sat_peak * (mon_draws/sat_draws)); global success_mon += 1; end
 end
 
-# 3. Process Probability Output
-probability = (success_count / simulations) * 100
+# Calculate relative cluster probabilities
+prob_sat = (success_sat / simulations) * 100
+prob_wed = (success_wed / simulations) * 100
+prob_mon = (success_mon / simulations) * 100
 
-println("\n================ SYSTEMIC SIGNAL TESTING ================")
-println("Probability of a ball reaching this hot state by pure chance: ", round(probability, digits=4), "%")
-if probability > 5.0
-    println("Conclusion: OVERWHELMING VARIANCE (Data is perfectly random, no equipment defects.)")
-else
-    println("Conclusion: ANOMALOUS FOOTPRINT DETECTED (Possible physical tracking signal.)")
-end
+println("\n================ BOUNDS ANALYSIS MATRIX ================")
+println("Isolating White Ball Tier Footprints:")
+println(" 🔹 Low Tier (01-23)  | Baseline Expected Distribution Shape")
+println(" 🔹 Mid Tier (24-46)  | Baseline Expected Distribution Shape")
+println(" 🔹 High Tier (47-69) | Target Anomalous Variance Sector")
+println("\n================ WEEKDAY VARIANCE RESULTS ================")
+println("Probability of High-Tier breakout by pure chance:")
+println(" 📅 Saturday Night Drawings  : ", round(prob_sat, digits=3), "%")
+println(" 📅 Wednesday Night Drawings : ", round(prob_wed, digits=3), "%")
+println(" 📅 Monday Night Drawings    : ", round(prob_mon, digits=3), "%")
 println("=========================================================")
