@@ -1,14 +1,10 @@
-using HTTP, CSV, DataFrames, Dates
-
-function download_powerball_data()
-    url = "https://ny.gov"
-    
-    # Pass browser headers directly through Julia's HTTP package
-    headers = ["User-Agent" => "Mozilla/5.0"]
-    response = HTTP.get(url, headers)
-    
-    df = CSV.read(response.body, DataFrame)
-    println("Successfully fetched $(nrow(df)) raw historical lottery rows directly into Julia.")
+# --- Add this block to the very top of fft_analysis.jl ---
+import Pkg
+Pkg.activate(".") # Activates the local directory environment
+if !haskey(Pkg.dependencies(), Base.UUID("cd3eb016-35fb-5094-97ef-a6857493a44d")) # HTTP UUID
+    Pkg.add(["HTTP", "CSV", "DataFrames"])
 end
+# --------------------------------------------------------
 
-download_powerball_data()
+using HTTP, CSV, DataFrames
+# ... remainder of your FFT analysis code continues here
